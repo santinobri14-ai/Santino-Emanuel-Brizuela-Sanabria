@@ -418,64 +418,107 @@ const clubById = id => state.clubs.find(c => c.id === Number(id));
 const points = c => c.won * 3 + c.drawn;
 const money = n => `$ ${Number(n).toFixed(1).replace(".", ",")} M`;
 let toastTimer;
-const tournamentGame = { round: 1, points: 0, eliminations: 0, results: [], finished: false };
+const defaultTournament = {
+  name: "Torneo competitivo",
+  date: new Date().toISOString().slice(0, 10),
+  teams: ["Equipo Alfa", "Equipo Bravo", "Equipo Charlie", "Equipo Delta"],
+  placementPoints: [25, 20, 15, 12, 10, 8, 6, 5, 4, 3, 2, 1],
+  eliminationPoints: 1,
+  rounds: []
+};
 
-function updateTournamentDisplay() {
-  $("#gamePoints").textContent = tournamentGame.points;
-  $("#gameElims").textContent = tournamentGame.eliminations;
-  $("#gameRound").textContent = `${Math.min(tournamentGame.round, 3)} / 3`;
-  $$(".tournament-actions [data-strategy]").forEach(button => {
-    button.disabled = tournamentGame.finished;
-  });
+let tournamentTracker = structuredClone(defaultTournament);
+try {
+  const saved = JSON.parse(localStorage.getItem("tournamentTracker"));
+  if (saved) tournamentTracker = saved;
+} catch (_) {}
+
+function placementScore(placement) {
+  return tournamentTracker.placementPoints[placement - 1] ?? 0;
 }
 
-function playTournamentRound(strategy) {
-  if (tournamentGame.finished) return;
-  const random = Math.random();
-  const placement = strategy === "safe"
-    ? 4 + Math.floor(random * 10)
-    : strategy === "balanced"
-      ? 3 + Math.floor(random * 18)
-      : 1 + Math.floor(random * 32);
-  const elims = strategy === "safe"
-    ? Math.floor(random * 3)
-    : strategy === "balanced"
-      ? 2 + Math.floor(random * 5)
-      : 4 + Math.floor(random * 8);
-  const placementPoints = Math.max(0, 25 - placement);
-  const roundPoints = placementPoints + elims * 5;
-  tournamentGame.points += roundPoints;
-  tournamentGame.eliminations += elims;
-  tournamentGame.results.push({ round: tournamentGame.round, placement, elims, roundPoints });
-  $("#roundSummary").innerHTML = tournamentGame.results
-    .map(result => `<div><span>Ronda ${result.round} · #${result.placement} · ${result.elims} eliminaciones</span><strong>+${result.roundPoints} pts</strong></div>`)
-    .join("");
-
-  const player = $("#arenaPlayer");
-  player.style.left = `${18 + Math.random() * 64}%`;
-  player.style.top = `${20 + Math.random() * 60}%`;
-  $("#arenaZone").style.transform = `scale(${0.62 + tournamentGame.round * 0.12})`;
-  $("#gameMessage").textContent = `Ronda ${tournamentGame.round}: colocación #${placement} y ${elims} eliminaciones.`;
-
-  tournamentGame.round += 1;
-  if (tournamentGame.round > 3) {
-    tournamentGame.finished = true;
-    $("#gameMessage").textContent = `Torneo terminado: ${tournamentGame.points} puntos y ${tournamentGame.eliminations} eliminaciones.`;
-  }
-  updateTournamentDisplay();
+function calculateTrackerStandings() {
+  const totals = Object.fromEntries(tournamentTracker.teams.map(team => [team, { team, points: 0, elims: 0, placements: [] }]));
+  tournamentTracker.rounds.forEach(round => round.results.forEach(result => {
+    if (!totals[result.team]) totals[result.team] = { team: result.team, points: 0, elims: 0, placements: [] };
+    totals[result.team].elims += Number(result.elims);
+    totals[result.team].placements.push(Number(result.placement));
+    totals[result.team].points += placementScore(Number(result.placement)) + Number(result.elims) * tournamentTracker.eliminationPoints;
+  }));
+  return Object.values(totals).sort((a, b) => b.points - a.points || b.elims - a.elims || a.placements.at(-1) - b.placements.at(-1));
 }
 
-function resetTournamentGame() {
-  tournamentGame.round = 1;
-  tournamentGame.points = 0;
-  tournamentGame.eliminations = 0;
-  tournamentGame.results = [];
-  tournamentGame.finished = false;
-  $("#gameMessage").textContent = "Elegí una estrategia para sobrevivir y sumar puntos.";
-  $("#roundSummary").innerHTML = "";
-  $("#arenaZone").style.transform = "";
-  $("#arenaPlayer").style.cssText = "";
-  updateTournamentDisplay();
+function renderTournamentTracker() {
+  const standings = calculateTrackerStandings();
+  const leader = standings.find(team => team.placements.length > 0) || standings[0];
+  $("#trackerTournamentName").textContent = tournamentTracker.name;
+  $("#trackerTournamentDate").textContent = new Date(`${tournamentTracker.date}T12:00:00`).toLocaleDateString("es-AR", { dateStyle: "long" });
+  $("#trackerScoring").textContent = `${placementScore(1)} pts por 1º · ${tournamentTracker.eliminationPoints} pt por eliminación`;
+  $("#trackerRounds").textContent = tournamentTracker.rounds.length;
+  $("#trackerTeams").textContent = tournamentTracker.teams.length;
+  $("#trackerLeader").textContent = leader?.placements.length ? leader.team : "—";
+
+  $("#trackerStandings").innerHTML = standings.length
+    ? `<table><thead><tr><th>#</th><th>Equipo</th><th class="num">Colocaciones</th><th class="num">Eliminaciones</th><th class="num">Puntos</th></tr></thead><tbody>${standings.map((team, index) => `<tr><td>${index + 1}</td><td>${esc(team.team)}</td><td class="num">${team.placements.join(", ") || "—"}</td><td class="num">${team.elims}</td><td class="num points">${team.points}</td></tr>`).join("")}</tbody></table>`
+    : '<div class="tracker-empty">Todavía no hay equipos.</div>';
+
+  $("#trackerHistory").innerHTML = tournamentTracker.rounds.length
+    ? `<table><thead><tr><th>Partida</th><th>Equipo</th><th class="num">Colocación</th><th class="num">Eliminaciones</th><th class="num">Puntos</th></tr></thead><tbody>${tournamentTracker.rounds.flatMap(round => round.results.map(result => `<tr><td>${round.number}</td><td>${esc(result.team)}</td><td class="num">#${result.placement}</td><td class="num">${result.elims}</td><td class="num points">${placementScore(result.placement) + result.elims * tournamentTracker.eliminationPoints}</td></tr>`)).join("")}</tbody></table>`
+    : '<div class="tracker-empty">Agregá resultados para comenzar la clasificación.</div>';
+}
+
+function saveTournamentTracker() {
+  localStorage.setItem("tournamentTracker", JSON.stringify(tournamentTracker));
+  renderTournamentTracker();
+}
+
+function openTournamentSetup() {
+  openModal("Nuevo torneo", `
+    <form id="tournamentSetupForm" class="form-grid">
+      <div class="form-field full"><label>Nombre del torneo</label><input class="form-control" name="name" required value="${esc(tournamentTracker.name)}"></div>
+      <div class="form-field"><label>Fecha</label><input class="form-control" type="date" name="date" required value="${esc(tournamentTracker.date)}"></div>
+      <div class="form-field"><label>Puntos por eliminación</label><input class="form-control" type="number" min="0" name="eliminationPoints" value="${tournamentTracker.eliminationPoints}"></div>
+      <div class="form-field full"><label>Puntos por colocación (1º, 2º, 3º... separados por comas)</label><input class="form-control" name="placementPoints" value="${tournamentTracker.placementPoints.join(",")}"></div>
+      <div class="form-field full"><label>Equipos (uno por línea)</label><textarea class="form-control" name="teams" rows="6" required>${esc(tournamentTracker.teams.join("\n"))}</textarea></div>
+      <div class="modal-actions full"><button type="button" class="secondary-btn" id="cancelTournamentSetup">Cancelar</button><button class="primary-btn">Guardar torneo</button></div>
+    </form>`);
+  $("#cancelTournamentSetup").onclick = closeModal;
+  $("#tournamentSetupForm").onsubmit = event => {
+    event.preventDefault();
+    const data = new FormData(event.target);
+    tournamentTracker = {
+      name: data.get("name").trim(),
+      date: data.get("date"),
+      teams: data.get("teams").split("\n").map(team => team.trim()).filter(Boolean),
+      placementPoints: data.get("placementPoints").split(",").map(Number).filter(Number.isFinite),
+      eliminationPoints: Number(data.get("eliminationPoints")),
+      rounds: []
+    };
+    saveTournamentTracker();
+    closeModal();
+  };
+}
+
+function openTournamentResult() {
+  if (!tournamentTracker.teams.length) return openTournamentSetup();
+  const roundNumber = tournamentTracker.rounds.length + 1;
+  openModal(`Agregar partida ${roundNumber}`, `
+    <form id="tournamentResultForm" class="form-grid">
+      <div class="form-field full"><label>Resultados: equipo | colocación | eliminaciones (uno por línea)</label><textarea class="form-control" name="results" rows="8" required placeholder="${esc(tournamentTracker.teams[0])} | 1 | 3"></textarea></div>
+      <div class="modal-actions full"><button type="button" class="secondary-btn" id="cancelTournamentResult">Cancelar</button><button class="primary-btn">Guardar partida</button></div>
+    </form>`);
+  $("#cancelTournamentResult").onclick = closeModal;
+  $("#tournamentResultForm").onsubmit = event => {
+    event.preventDefault();
+    const results = new FormData(event.target).get("results").split("\n").map(line => {
+      const [team, placement, elims] = line.split("|").map(value => value.trim());
+      return { team, placement: Number(placement), elims: Number(elims) };
+    }).filter(result => tournamentTracker.teams.includes(result.team) && result.placement > 0);
+    if (!results.length) return toast("Ingresá al menos un resultado válido");
+    tournamentTracker.rounds.push({ number: roundNumber, results });
+    saveTournamentTracker();
+    closeModal();
+  };
 }
 
 function toast(message) {
@@ -1665,8 +1708,8 @@ $$(".nav-item[data-view]").forEach(btn => btn.addEventListener("click", () => {
 }));
 
 $$("[data-go]").forEach(b => b.addEventListener("click", () => $(`.nav-item[data-view="${b.dataset.go}"]`).click()));
-$$("[data-strategy]").forEach(button => button.addEventListener("click", () => playTournamentRound(button.dataset.strategy)));
-$("#gameResetBtn").onclick = resetTournamentGame;
+$("#gameResetBtn").onclick = openTournamentSetup;
+$("#addResultBtn").onclick = openTournamentResult;
 $("#closeModal").onclick = closeModal;
 $("#modal").addEventListener("click", e => { if (e.target === $("#modal")) closeModal(); });
 $("#newClubBtn").onclick = () => openClubForm();
@@ -1713,4 +1756,4 @@ $("#notificationBtn").onclick = () => toast("No hay nuevas notificaciones");
 
 renderAll();
 renderRanking();
-resetTournamentGame();
+renderTournamentTracker();

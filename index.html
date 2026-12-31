@@ -194,26 +194,30 @@
 
       <div id="juego" class="view">
         <div class="section-toolbar">
-          <div><span class="eyebrow">TORNEO POR PUNTOS</span><h2>Arena competitiva</h2></div>
-          <button class="secondary-btn" id="gameResetBtn">Nuevo torneo</button>
+          <div><span class="eyebrow">TRACKER DE TORNEOS</span><h2>Resultados y puntos</h2></div>
+          <div class="toolbar-actions">
+            <button class="secondary-btn" id="gameResetBtn">Nuevo torneo</button>
+            <button class="primary-btn" id="addResultBtn">Agregar resultado</button>
+          </div>
         </div>
         <section class="tournament-game panel">
-          <div class="game-scoreboard tournament-scoreboard">
-            <div><small>PUNTOS</small><strong id="gamePoints">0</strong></div>
-            <div><small>ELIMINACIONES</small><strong id="gameElims">0</strong></div>
-            <div><small>RONDA</small><strong id="gameRound">1 / 3</strong></div>
+          <div class="tracker-header">
+            <div><small>TORNEO ACTIVO</small><h3 id="trackerTournamentName">Torneo competitivo</h3><span id="trackerTournamentDate"></span></div>
+            <div class="tracker-scoring"><span>Scoring: <strong id="trackerScoring">25 pts por 1º · 1 pt por eliminación</strong></span></div>
           </div>
-          <div class="arena-map" aria-label="Zona de torneo">
-            <div id="arenaZone" class="arena-zone"></div>
-            <span id="arenaPlayer" class="arena-player">▲</span>
+          <div class="tracker-summary">
+            <div><small>PARTIDAS</small><strong id="trackerRounds">0</strong></div>
+            <div><small>EQUIPOS</small><strong id="trackerTeams">0</strong></div>
+            <div><small>LÍDER</small><strong id="trackerLeader">—</strong></div>
           </div>
-          <p id="gameMessage" class="game-message">Elegí una estrategia para sobrevivir y sumar puntos.</p>
-          <div class="tournament-actions">
-            <button class="secondary-btn" data-strategy="safe">🛡 Sobrevivir</button>
-            <button class="primary-btn" data-strategy="balanced">⚔ Buscar combate</button>
-            <button class="secondary-btn" data-strategy="aggressive">🎯 Jugar agresivo</button>
-          </div>
-          <div id="roundSummary" class="round-summary"></div>
+          <article class="panel tracker-table-panel">
+            <div class="panel-heading"><div><small>CLASIFICACIÓN GENERAL</small><h3>Tabla de puntos</h3></div></div>
+            <div id="trackerStandings" class="table-wrap"></div>
+          </article>
+          <article class="panel tracker-table-panel">
+            <div class="panel-heading"><div><small>HISTORIAL</small><h3>Resultados por partida</h3></div></div>
+            <div id="trackerHistory" class="table-wrap"></div>
+          </article>
         </section>
       </div>
 
