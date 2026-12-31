@@ -418,6 +418,65 @@ const clubById = id => state.clubs.find(c => c.id === Number(id));
 const points = c => c.won * 3 + c.drawn;
 const money = n => `$ ${Number(n).toFixed(1).replace(".", ",")} M`;
 let toastTimer;
+const tournamentGame = { round: 1, points: 0, eliminations: 0, results: [], finished: false };
+
+function updateTournamentDisplay() {
+  $("#gamePoints").textContent = tournamentGame.points;
+  $("#gameElims").textContent = tournamentGame.eliminations;
+  $("#gameRound").textContent = `${Math.min(tournamentGame.round, 3)} / 3`;
+  $$(".tournament-actions [data-strategy]").forEach(button => {
+    button.disabled = tournamentGame.finished;
+  });
+}
+
+function playTournamentRound(strategy) {
+  if (tournamentGame.finished) return;
+  const random = Math.random();
+  const placement = strategy === "safe"
+    ? 4 + Math.floor(random * 10)
+    : strategy === "balanced"
+      ? 3 + Math.floor(random * 18)
+      : 1 + Math.floor(random * 32);
+  const elims = strategy === "safe"
+    ? Math.floor(random * 3)
+    : strategy === "balanced"
+      ? 2 + Math.floor(random * 5)
+      : 4 + Math.floor(random * 8);
+  const placementPoints = Math.max(0, 25 - placement);
+  const roundPoints = placementPoints + elims * 5;
+  tournamentGame.points += roundPoints;
+  tournamentGame.eliminations += elims;
+  tournamentGame.results.push({ round: tournamentGame.round, placement, elims, roundPoints });
+  $("#roundSummary").innerHTML = tournamentGame.results
+    .map(result => `<div><span>Ronda ${result.round} · #${result.placement} · ${result.elims} eliminaciones</span><strong>+${result.roundPoints} pts</strong></div>`)
+    .join("");
+
+  const player = $("#arenaPlayer");
+  player.style.left = `${18 + Math.random() * 64}%`;
+  player.style.top = `${20 + Math.random() * 60}%`;
+  $("#arenaZone").style.transform = `scale(${0.62 + tournamentGame.round * 0.12})`;
+  $("#gameMessage").textContent = `Ronda ${tournamentGame.round}: colocación #${placement} y ${elims} eliminaciones.`;
+
+  tournamentGame.round += 1;
+  if (tournamentGame.round > 3) {
+    tournamentGame.finished = true;
+    $("#gameMessage").textContent = `Torneo terminado: ${tournamentGame.points} puntos y ${tournamentGame.eliminations} eliminaciones.`;
+  }
+  updateTournamentDisplay();
+}
+
+function resetTournamentGame() {
+  tournamentGame.round = 1;
+  tournamentGame.points = 0;
+  tournamentGame.eliminations = 0;
+  tournamentGame.results = [];
+  tournamentGame.finished = false;
+  $("#gameMessage").textContent = "Elegí una estrategia para sobrevivir y sumar puntos.";
+  $("#roundSummary").innerHTML = "";
+  $("#arenaZone").style.transform = "";
+  $("#arenaPlayer").style.cssText = "";
+  updateTournamentDisplay();
+}
 
 function toast(message) {
   const el = $("#toast");
@@ -1602,10 +1661,12 @@ function resetCurrentStatistics() {
 $$(".nav-item[data-view]").forEach(btn => btn.addEventListener("click", () => {
   $$(".nav-item[data-view]").forEach(b => b.classList.toggle("active", b === btn));
   $$(".view").forEach(v => v.classList.toggle("active", v.id === btn.dataset.view));
-  $("#pageTitle").textContent = ({inicio:"Panel de mando",clubes:"Mis clubes",liga:"Liga",ranking:"Ranking",mercado:"Mercado",jugadores:"Jugadores",copas:"Copas","copa-argentina":"Copa Argentina",afa:"Presidencia de la AFA"})[btn.dataset.view];
+  $("#pageTitle").textContent = ({inicio:"Panel de mando",clubes:"Mis clubes",liga:"Liga",ranking:"Ranking",mercado:"Mercado",jugadores:"Jugadores",copas:"Copas","copa-argentina":"Copa Argentina",juego:"Torneo por puntos",afa:"Presidencia de la AFA"})[btn.dataset.view];
 }));
 
 $$("[data-go]").forEach(b => b.addEventListener("click", () => $(`.nav-item[data-view="${b.dataset.go}"]`).click()));
+$$("[data-strategy]").forEach(button => button.addEventListener("click", () => playTournamentRound(button.dataset.strategy)));
+$("#gameResetBtn").onclick = resetTournamentGame;
 $("#closeModal").onclick = closeModal;
 $("#modal").addEventListener("click", e => { if (e.target === $("#modal")) closeModal(); });
 $("#newClubBtn").onclick = () => openClubForm();
@@ -1652,3 +1713,4 @@ $("#notificationBtn").onclick = () => toast("No hay nuevas notificaciones");
 
 renderAll();
 renderRanking();
+resetTournamentGame();
