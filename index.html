@@ -26,7 +26,6 @@
         <button class="nav-item" data-view="jugadores"><span>♟</span> Jugadores</button>
         <button class="nav-item" data-view="copas"><span>♛</span> Copas</button>
         <button class="nav-item" data-view="copa-argentina"><span>🏆</span> Copa Argentina</button>
-        <button class="nav-item" data-view="juego"><span>🏆</span> Torneo</button>
         <button class="nav-item" data-view="afa"><span>⚖</span> Presidencia AFA</button>
       </nav>
       <div class="sidebar-bottom">
@@ -190,35 +189,6 @@
           <div class="panel-heading"><div><small>CLUBES PARTICIPANTES</small><h3>Primera a Primera C</h3></div></div>
           <div id="copaArgentinaParticipants" class="club-grid"></div>
         </article>
-      </div>
-
-      <div id="juego" class="view">
-        <div class="section-toolbar">
-          <div><span class="eyebrow">TRACKER DE TORNEOS</span><h2>Resultados y puntos</h2></div>
-          <div class="toolbar-actions">
-            <button class="secondary-btn" id="gameResetBtn">Nuevo torneo</button>
-            <button class="primary-btn" id="addResultBtn">Agregar resultado</button>
-          </div>
-        </div>
-        <section class="tournament-game panel">
-          <div class="tracker-header">
-            <div><small>TORNEO ACTIVO</small><h3 id="trackerTournamentName">Torneo competitivo</h3><span id="trackerTournamentDate"></span></div>
-            <div class="tracker-scoring"><span>Scoring: <strong id="trackerScoring">25 pts por 1º · 1 pt por eliminación</strong></span></div>
-          </div>
-          <div class="tracker-summary">
-            <div><small>PARTIDAS</small><strong id="trackerRounds">0</strong></div>
-            <div><small>EQUIPOS</small><strong id="trackerTeams">0</strong></div>
-            <div><small>LÍDER</small><strong id="trackerLeader">—</strong></div>
-          </div>
-          <article class="panel tracker-table-panel">
-            <div class="panel-heading"><div><small>CLASIFICACIÓN GENERAL</small><h3>Tabla de puntos</h3></div></div>
-            <div id="trackerStandings" class="table-wrap"></div>
-          </article>
-          <article class="panel tracker-table-panel">
-            <div class="panel-heading"><div><small>HISTORIAL</small><h3>Resultados por partida</h3></div></div>
-            <div id="trackerHistory" class="table-wrap"></div>
-          </article>
-        </section>
       </div>
 
       <div id="ranking" class="view">

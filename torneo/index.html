@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tracker de torneos</title>
+  <style>
+    :root{--bg:#0b0c0d;--panel:#151719;--panel-2:#1d2023;--border:#303338;--text:#f1f2f3;--muted:#979ba1;--primary:#d6d8dc}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;min-height:100vh}
+    main{max-width:1100px;margin:auto;padding:28px 18px 60px}.top{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-bottom:24px}
+    h1,h2,h3{font-family:Oswald,Arial,sans-serif;margin:0}.eyebrow{color:var(--primary);font-size:10px;font-weight:800;letter-spacing:2px}
+    h1{font-size:32px;margin-top:5px}.actions{display:flex;gap:8px}button{font:inherit;cursor:pointer;border-radius:7px;padding:11px 15px;font-weight:700}
+    .secondary{background:#24272a;border:1px solid #3a3e43;color:white}.primary{background:var(--primary);border:0;color:#111}
+    .panel{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px;margin-top:16px}
+    .header{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid var(--border);padding-bottom:18px}.header small,.summary small{color:var(--muted);font-size:9px;letter-spacing:1.5px}
+    .header h2{margin:5px 0}.header p{margin:0;color:var(--muted);font-size:12px}.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+    .summary div{text-align:center;padding:14px;background:var(--panel-2);border:1px solid var(--border);border-radius:10px}.summary strong{display:block;color:var(--primary);font-size:24px;margin-top:4px}
+    .panel-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.panel-heading small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.5px;margin-bottom:4px}
+    table{width:100%;border-collapse:collapse;font-size:12px}th{color:var(--muted);font-size:9px;text-align:left;padding:9px}td{border-top:1px solid var(--border);padding:11px 9px}.num{text-align:right}.points{color:var(--primary);font-weight:800}
+    .empty{text-align:center;color:var(--muted);padding:28px}.back{color:var(--muted);text-decoration:none;font-size:12px}.modal{display:none;position:fixed;inset:0;background:#05070ccc;padding:20px;place-items:center}.modal.open{display:grid}
+    .modal-card{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:20px}.modal-card h2{margin-bottom:18px}
+    .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.full{grid-column:1/-1}.form-grid label{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}
+    input,textarea{width:100%;background:#0d1421;border:1px solid var(--border);color:white;border-radius:7px;padding:11px;font:inherit}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+    @media(max-width:680px){.top,.header{align-items:flex-start;flex-direction:column}.actions{width:100%}.actions button{flex:1}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}}
+  </style>
+</head>
+<body>
+<main>
+  <a class="back" href="../">← Volver al juego principal</a>
+  <div class="top">
+    <div><div class="eyebrow">TRACKER DE TORNEOS</div><h1>Resultados y puntos</h1></div>
+    <div class="actions"><button id="setupBtn" class="secondary">Nuevo torneo</button><button id="resultBtn" class="primary">Agregar partida</button></div>
+  </div>
+  <section class="panel">
+    <div class="header"><div><small>TORNEO ACTIVO</small><h2 id="name">Torneo competitivo</h2><p id="date"></p></div><p id="scoring"></p></div>
+    <div class="summary"><div><small>PARTIDAS</small><strong id="rounds">0</strong></div><div><small>EQUIPOS</small><strong id="teams">0</strong></div><div><small>LÍDER</small><strong id="leader">—</strong></div></div>
+    <article class="panel"><div class="panel-heading"><div><small>CLASIFICACIÓN GENERAL</small><h3>Tabla de puntos</h3></div></div><div id="standings"></div></article>
+    <article class="panel"><div class="panel-heading"><div><small>HISTORIAL</small><h3>Resultados por partida</h3></div></div><div id="history"></div></article>
+  </section>
+</main>
+<div id="modal" class="modal"><div class="modal-card"><h2 id="modalTitle"></h2><div id="modalBody"></div></div></div>
+<script>
+const defaults={name:"Torneo competitivo",date:new Date().toISOString().slice(0,10),teams:["Equipo Alfa","Equipo Bravo","Equipo Charlie","Equipo Delta"],placementPoints:[25,20,15,12,10,8,6,5,4,3,2,1],eliminationPoints:1,rounds:[]};
+let tracker=structuredClone(defaults);try{tracker=JSON.parse(localStorage.getItem("tournamentTracker"))||tracker}catch{}
+const $=s=>document.querySelector(s),esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+const score=p=>tracker.placementPoints[p-1]??0;
+function standings(){const totals=Object.fromEntries(tracker.teams.map(t=>[t,{team:t,points:0,elims:0,placements:[]}]));
+tracker.rounds.forEach(r=>r.results.forEach(x=>{if(!totals[x.team])totals[x.team]={team:x.team,points:0,elims:0,placements:[]};totals[x.team].elims+=+x.elims;totals[x.team].placements.push(+x.placement);totals[x.team].points+=score(+x.placement)+(+x.elims)*tracker.eliminationPoints}));
+return Object.values(totals).sort((a,b)=>b.points-a.points||b.elims-a.elims)}
+function render(){const s=standings(),leader=s.find(x=>x.placements.length)||s[0];$("#name").textContent=tracker.name;$("#date").textContent=new Date(tracker.date+"T12:00:00").toLocaleDateString("es-AR",{dateStyle:"long"});$("#scoring").textContent=`Scoring: ${score(1)} pts por 1º · ${tracker.eliminationPoints} pt por eliminación`;$("#rounds").textContent=tracker.rounds.length;$("#teams").textContent=tracker.teams.length;$("#leader").textContent=leader?.placements.length?leader.team:"—";
+$("#standings").innerHTML=s.length?`<table><thead><tr><th>#</th><th>Equipo</th><th class="num">Colocaciones</th><th class="num">Eliminaciones</th><th class="num">Puntos</th></tr></thead><tbody>${s.map((x,i)=>`<tr><td>${i+1}</td><td>${esc(x.team)}</td><td class="num">${x.placements.join(", ")||"—"}</td><td class="num">${x.elims}</td><td class="num points">${x.points}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">Todavía no hay equipos.</div>';
+$("#history").innerHTML=tracker.rounds.length?`<table><thead><tr><th>Partida</th><th>Equipo</th><th class="num">Colocación</th><th class="num">Eliminaciones</th><th class="num">Puntos</th></tr></thead><tbody>${tracker.rounds.flatMap(r=>r.results.map(x=>`<tr><td>${r.number}</td><td>${esc(x.team)}</td><td class="num">#${x.placement}</td><td class="num">${x.elims}</td><td class="num points">${score(x.placement)+x.elims*tracker.eliminationPoints}</td></tr>`)).join("")}</tbody></table>`:'<div class="empty">Agregá resultados para comenzar la clasificación.</div>'}
+function save(){localStorage.setItem("tournamentTracker",JSON.stringify(tracker));render()}
+function modal(title,html){$("#modalTitle").textContent=title;$("#modalBody").innerHTML=html;$("#modal").classList.add("open")}
+function close(){ $("#modal").classList.remove("open")}
+$("#modal").onclick=e=>{if(e.target===$("#modal"))close()};
+$("#setupBtn").onclick=()=>{modal("Nuevo torneo",`<form id="setup" class="form-grid"><div class="full"><label>Nombre</label><input name="name" required value="${esc(tracker.name)}"></div><div><label>Fecha</label><input type="date" name="date" required value="${esc(tracker.date)}"></div><div><label>Puntos por eliminación</label><input type="number" min="0" name="elims" value="${tracker.eliminationPoints}"></div><div class="full"><label>Puntos por colocación (separados por comas)</label><input name="points" value="${tracker.placementPoints.join(",")}"></div><div class="full"><label>Equipos (uno por línea)</label><textarea name="teams" rows="6" required>${esc(tracker.teams.join("\n"))}</textarea></div><div class="modal-actions full"><button type="button" class="secondary" id="cancel">Cancelar</button><button class="primary">Guardar</button></div></form>`);$("#cancel").onclick=close;$("#setup").onsubmit=e=>{e.preventDefault();const d=new FormData(e.target);tracker={name:d.get("name").trim(),date:d.get("date"),teams:d.get("teams").split("\n").map(x=>x.trim()).filter(Boolean),placementPoints:d.get("points").split(",").map(Number).filter(Number.isFinite),eliminationPoints:Number(d.get("elims")),rounds:[]};save();close()}};
+$("#resultBtn").onclick=()=>{if(!tracker.teams.length)return $("#setupBtn").click();modal(`Agregar partida ${tracker.rounds.length+1}`,`<form id="result" class="form-grid"><div class="full"><label>Equipo | colocación | eliminaciones (uno por línea)</label><textarea name="results" rows="8" required placeholder="${esc(tracker.teams[0])} | 1 | 3"></textarea></div><div class="modal-actions full"><button type="button" class="secondary" id="cancelResult">Cancelar</button><button class="primary">Guardar</button></div></form>`);$("#cancelResult").onclick=close;$("#result").onsubmit=e=>{e.preventDefault();const results=new FormData(e.target).get("results").split("\n").map(line=>{const [team,placement,elims]=line.split("|").map(x=>x.trim());return{team,placement:+placement,elims:+elims}}).filter(x=>tracker.teams.includes(x.team)&&x.placement>0);if(!results.length)return;tracker.rounds.push({number:tracker.rounds.length+1,results});save();close()}};
+render();
+</script>
+</body>
+</html>
