@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090d16">
+  <title>PARA VOS PROFESORA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#inicio" aria-label="MY FOOTBALL WORLD">
+        <span class="brand-mark">MFW</span>
+        <span>PARA VOS<br><b>PROFESORA</b></span>
+      </a>
+      <nav class="main-nav" aria-label="Navegación principal">
+        <button class="nav-item active" data-view="inicio"><span>⌂</span> Inicio</button>
+        <button class="nav-item" data-view="clubes"><span>◆</span> Mis clubes</button>
+        <button class="nav-item" data-view="liga"><span>▤</span> Liga</button>
+        <button class="nav-item" data-view="ranking"><span>★</span> Ranking</button>
+        <button class="nav-item" data-view="mercado"><span>⇄</span> Mercado</button>
+        <button class="nav-item" data-view="jugadores"><span>♟</span> Jugadores</button>
+        <button class="nav-item" data-view="copas"><span>♛</span> Copas</button>
+        <button class="nav-item" data-view="copa-argentina"><span>🏆</span> Copa Argentina</button>
+        <button class="nav-item" data-view="afa"><span>⚖</span> Presidencia AFA</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <button class="nav-item" id="saveBtn"><span>▣</span> Guardar partida</button>
+        <button class="nav-item" id="loadBtn"><span>↻</span> Cargar partida</button>
+        <button class="nav-item" id="resetBtn"><span>⟲</span> Reiniciar partida</button>
+        <div class="profile-card">
+          <div class="avatar">SE</div>
+          <div><strong>Presidente de la AFA</strong><small>Modo administración</small></div>
+        </div>
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <div class="eyebrow">TEMPORADA 2025/26</div>
+          <h1 id="pageTitle">Panel de mando</h1>
+        </div>
+        <div class="top-actions">
+          <div class="budget-pill"><small>PRESUPUESTO</small><strong id="headerBudget">$ 75.0 M</strong></div>
+          <button class="icon-btn" id="notificationBtn" aria-label="Notificaciones">●</button>
+          <button class="primary-btn" id="newClubBtn">+ Nuevo club</button>
+        </div>
+      </header>
+
+      <section id="toast" class="toast" role="status"></section>
+
+      <div id="inicio" class="view active">
+        <section class="hero">
+          <div class="hero-copy">
+            <span class="live-tag">● CARRERA ACTIVA</span>
+            <h2>Construí tu propio<br><em>universo futbolístico.</em></h2>
+            <p>Gestioná clubes reales de Argentina, armá planteles y llevá a tu institución a la cima.</p>
+            <div class="hero-actions">
+              <button class="primary-btn" data-go="liga">Ir a la liga</button>
+              <button class="secondary-btn" id="heroSimBtn">Simular jornada</button>
+              <button class="primary-btn" id="nextSeasonBtn">Siguiente temporada</button>
+            </div>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="ball">⚽</div>
+            <div class="pitch-lines"></div>
+            <div class="hero-stat"><b id="heroPoints">0</b><span>PUNTOS</span></div>
+          </div>
+        </section>
+
+        <section class="dashboard-grid">
+          <article class="panel league-summary">
+            <div class="panel-heading"><div><small>LIGA ACTIVA</small><h3>Superliga Argentina</h3></div><button class="text-btn" data-go="liga">Ver tabla →</button></div>
+            <div id="miniTable" class="table-wrap"></div>
+          </article>
+          <article class="panel next-match">
+            <div class="panel-heading"><div><small>PRÓXIMO PARTIDO</small><h3>Jornada 4</h3></div><span class="matchday">DIA 12</span></div>
+            <div class="match-card">
+              <div class="team"><span class="crest boca">B</span><strong id="homeTeam">Boca Juniors</strong></div>
+              <div class="score-box"><span>VS</span><small>Dom 19:00</small></div>
+              <div class="team"><strong id="awayTeam">River Plate</strong><span class="crest river">R</span></div>
+            </div>
+            <div class="match-actions">
+              <button class="primary-btn" id="manualResultBtn">Ingresar resultado</button>
+              <button class="secondary-btn" id="dashboardSimBtn">Simular</button>
+            </div>
+          </article>
+        </section>
+
+        <section class="panel quick-panel">
+          <div class="panel-heading"><div><small>GESTIÓN RÁPIDA</small><h3>Administrá tu mundo</h3></div></div>
+          <div class="quick-grid">
+            <button class="quick-card" data-go="clubes"><span>🏟</span><strong>Crear club</strong><small>Escudo, camiseta y estadio</small></button>
+            <button class="quick-card" data-go="jugadores"><span>👤</span><strong>Plantel</strong><small>Editá jugadores y técnicos</small></button>
+            <button class="quick-card" data-go="mercado"><span>↔</span><strong>Fichajes</strong><small>Comprá y vendé estrellas</small></button>
+            <button class="quick-card" data-go="copas"><span>🏆</span><strong>Copas</strong><small>Creá torneos eliminatorios</small></button>
+          </div>
+        </section>
+      </div>
+
+      <div id="clubes" class="view">
+        <div class="section-toolbar">
+          <div><span class="eyebrow">TU INSTITUCIÓN</span><h2>Mis clubes</h2></div>
+          <button class="primary-btn" id="createClubBtn">+ Crear club</button>
+        </div>
+        <div id="clubGrid" class="club-grid"></div>
+      </div>
+
+      <div id="liga" class="view">
+        <div class="section-toolbar">
+          <div><span class="eyebrow">COMPETENCIA</span><h2>Superliga Argentina</h2></div>
+          <div class="toolbar-actions">
+            <select id="divisionSelect" aria-label="División"></select>
+            <button class="secondary-btn" id="manageDivisionsBtn">Divisiones</button>
+            <button class="secondary-btn" id="createLeagueBtn">Nueva liga</button>
+            <button class="secondary-btn" id="fixtureEditorBtn">Fechas propias</button>
+            <button class="secondary-btn" id="matchModeBtn">Modo: Resultado manual</button>
+            <button class="primary-btn" id="leagueSimBtn">Simular jornada</button>
+            <button class="primary-btn" id="simulateLeagueBtn">Simular toda la liga</button>
+          </div>
+        </div>
+        <div class="league-layout">
+          <article class="panel">
+            <div class="panel-heading"><div><small>TEMPORADA 2025/26</small><h3>Tabla de posiciones</h3></div><span id="tableLegend">PJ · PG · PE · PP · GF · GC · PTS</span></div>
+            <div id="fullTable" class="table-wrap"></div>
+          </article>
+          <aside class="panel fixtures-panel">
+            <div class="panel-heading">
+              <button class="secondary-btn" id="previousFixtureBtn" aria-label="Fecha anterior">←</button>
+              <div><small>CALENDARIO</small><h3 id="fixtureTitle">Fecha 1</h3></div>
+              <button class="secondary-btn" id="nextFixtureBtn" aria-label="Fecha siguiente">→</button>
+            </div>
+            <div id="fixtureList"></div>
+          </aside>
+        </div>
+      </div>
+
+      <div id="mercado" class="view">
+        <div class="section-toolbar">
+          <div><span class="eyebrow">VENTANILLA DE FICHAJES</span><h2>Mercado</h2></div>
+          <input id="marketSearch" class="search-input" placeholder="Buscar jugador..." aria-label="Buscar jugador">
+        </div>
+        <div id="marketGrid" class="market-grid"></div>
+      </div>
+
+      <div id="jugadores" class="view">
+        <div class="section-toolbar">
+          <div><span class="eyebrow">PLANTEL Y CUERPO TÉCNICO</span><h2>Jugadores</h2></div>
+          <div class="toolbar-actions">
+            <button class="secondary-btn" id="createCoachBtn">+ Nuevo entrenador</button>
+            <button class="primary-btn" id="createPlayerBtn">+ Nuevo jugador</button>
+          </div>
+        </div>
+        <div id="playerGrid" class="player-grid"></div>
+        <div id="coachGrid" class="player-grid" style="margin-top:16px"></div>
+      </div>
+
+      <div id="copas" class="view">
+        <div class="section-toolbar">
+          <div><span class="eyebrow">COMPETENCIAS ELIMINATORIAS</span><h2>Copas</h2></div>
+          <button class="primary-btn" id="createCupBtn">+ Crear copa</button>
+        </div>
+        <div id="cupGrid" class="cup-grid"></div>
+      </div>
+
+      <div id="copa-argentina" class="view">
+        <div class="section-toolbar">
+          <div><span class="eyebrow">COMPETENCIA NACIONAL</span><h2>Copa Argentina</h2></div>
+          <div class="toolbar-actions">
+            <button class="secondary-btn" id="resetCopaArgentinaBtn">Reiniciar torneo</button>
+            <button class="primary-btn" id="generateCopaArgentinaBtn">Generar llaves</button>
+            <button class="secondary-btn" id="manualCopaArgentinaBtn">Ingresar resultados</button>
+            <button class="primary-btn" id="simulateCopaArgentinaBtn">Simular ronda</button>
+          </div>
+        </div>
+        <article class="panel">
+          <div class="panel-heading">
+            <div><small>PARTICIPANTES</small><h3 id="copaArgentinaStatus">Primera a Primera C</h3></div>
+            <strong id="copaArgentinaCount">0 clubes</strong>
+          </div>
+          <div id="copaArgentinaBrackets" class="table-wrap"></div>
+        </article>
+        <article class="panel" style="margin-top:16px">
+          <div class="panel-heading"><div><small>CLUBES PARTICIPANTES</small><h3>Primera a Primera C</h3></div></div>
+          <div id="copaArgentinaParticipants" class="club-grid"></div>
+        </article>
+      </div>
+
+      <div id="ranking" class="view">
+        <div class="section-toolbar">
+          <div><span class="eyebrow">POSICIONES ACTUALES</span><h2>Ranking</h2></div>
+          <select id="rankingSelect" class="search-input" aria-label="Seleccionar ranking"></select>
+        </div>
+        <article class="panel">
+          <div class="panel-heading"><div><small>RANKING · PUNTOS OCULTOS</small><h3 id="rankingTitle">Primera</h3></div></div>
+          <div id="rankingTable" class="table-wrap"></div>
+        </article>
+      </div>
+
+      <div id="afa" class="view">
+        <div class="section-toolbar">
+          <div><span class="eyebrow">ADMINISTRACIÓN GENERAL</span><h2>Presidencia de la AFA</h2></div>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel">
+            <div class="panel-heading"><div><small>PODERES DEL PRESIDENTE</small><h3>Organizar competencias</h3></div></div>
+            <div style="padding:22px">
+              <p style="color:var(--muted);font-size:13px;line-height:1.7">Asigná clubes a cada liga, administrá ascensos y descensos y organizá las competencias nacionales.</p>
+              <button class="primary-btn" id="afaDivisionBtn">Gestionar ascensos y descensos</button>
+              <button class="secondary-btn" id="afaCompetitionsBtn" style="margin-left:8px">Gestionar clubes por liga</button>
+              <button class="primary-btn" id="applyRulesBtn" style="margin-left:8px">Cerrar temporada</button>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-heading"><div><small>ESTADO INSTITUCIONAL</small><h3>Federación Argentina</h3></div></div>
+            <div class="entity-meta" style="margin:0;padding:22px">
+              <div><small>Divisiones</small><strong id="afaDivisionCount">3</strong></div>
+              <div><small>Clubes</small><strong id="afaClubCount">8</strong></div>
+              <div><small>Ligas</small><strong id="afaLeagueCount">1</strong></div>
+            </div>
+          </article>
+        </div>
+        <section class="panel quick-panel">
+          <div class="panel-heading"><div><small>COMPETENCIAS DE LA AFA</small><h3>Clubes por liga</h3></div></div>
+          <div id="afaCompetitionGrid" class="quick-grid"></div>
+        </section>
+        <section class="panel quick-panel">
+          <div class="panel-heading"><div><small>NORMATIVA AUTOMÁTICA</small><h3>Ascensos y descensos</h3></div></div>
+          <div id="promotionRules" class="quick-grid"></div>
+        </section>
+        <section class="panel quick-panel">
+          <div class="panel-heading"><div><small>HISTORIAL DE MOVIMIENTOS</small><h3>Ascensos y descensos por año</h3></div></div>
+          <div id="movementHistory" class="movement-history"></div>
+        </section>
+        <section class="panel quick-panel">
+          <div class="panel-heading">
+            <div><small>TABLA ACUMULADA</small><h3>Promedios</h3></div>
+            <select id="averageDivision" aria-label="División de promedios"></select>
+          </div>
+          <div id="averagesTable" class="table-wrap"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true">
+      <div class="modal-header"><h2 id="modalTitle"></h2><button id="closeModal" aria-label="Cerrar">×</button></div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
