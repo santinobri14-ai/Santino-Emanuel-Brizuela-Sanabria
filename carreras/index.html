@@ -64,12 +64,22 @@ const overlay=document.getElementById("overlay"),startBtn=document.getElementByI
 const menuScreen=document.getElementById("menuScreen");
 const menuCanvas=document.getElementById("menuCanvas"),menuCtx=menuCanvas.getContext("2d");
 const $=id=>document.getElementById(id);
-const menuBackground=new Image();
-menuBackground.src="../reference.jpg";
-menuBackground.onload=drawMenuBackground;
 function drawMenuBackground(){
   menuCtx.clearRect(0,0,menuCanvas.width,menuCanvas.height);
-  menuCtx.drawImage(menuBackground,0,0,menuCanvas.width,menuCanvas.height);
+  const gradient=menuCtx.createLinearGradient(0,0,menuCanvas.width,menuCanvas.height);
+  gradient.addColorStop(0,"#111827");
+  gradient.addColorStop(.55,"#080b12");
+  gradient.addColorStop(1,"#20273a");
+  menuCtx.fillStyle=gradient;
+  menuCtx.fillRect(0,0,menuCanvas.width,menuCanvas.height);
+  menuCtx.strokeStyle="#ffffff10";
+  menuCtx.lineWidth=2;
+  for(let x=-1080;x<1920;x+=120){
+    menuCtx.beginPath();
+    menuCtx.moveTo(x,0);
+    menuCtx.lineTo(x+1080,1080);
+    menuCtx.stroke();
+  }
   menuCtx.fillStyle="#080b12";
   menuCtx.fillRect(0,835,1920,130);
   menuCtx.fillStyle="#f4f6fa";
