@@ -23,10 +23,7 @@
     .menu-screen::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#05070c99 0%,#05070c22 58%,#05070c55 100%),linear-gradient(0deg,#05070cdd 0%,transparent 42%)}
     .menu-screen.hidden{display:none}
     #menuCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-    .menu-header{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:center}
-    .menu-brand{font-family:Arial,sans-serif;font-size:clamp(22px,3vw,38px);font-weight:900;font-style:italic;letter-spacing:-1.5px;text-transform:uppercase}
-    .menu-brand span{color:#ffcc00}
-    .menu-credit{color:#d9dee7;font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+    .menu-header{display:none}
     .menu-content{position:relative;z-index:2;margin-top:auto;margin-bottom:28px;display:flex;align-items:flex-end;justify-content:space-between;gap:28px}
     .menu-intro{max-width:480px}
     .menu-intro h2{font-size:clamp(34px,6vw,72px);line-height:.9;margin:8px 0 12px;text-transform:uppercase;font-style:italic}
@@ -40,16 +37,12 @@
     .menu-nav button:hover,.menu-nav button.active{background:#ffcc00;color:#111;border-color:#ffcc00}
     .menu-nav button:disabled{cursor:default;opacity:.45}
     @media(max-width:680px){.top{align-items:flex-start}.hud{grid-template-columns:repeat(2,1fr)}.race-footer{flex-direction:column}}
-    @media(max-width:680px){.menu-screen{padding:20px}.menu-header{align-items:flex-start}.menu-credit{display:none}.menu-content{align-items:flex-start;flex-direction:column;margin-bottom:18px}.menu-actions{width:100%}.menu-actions button{flex:1;min-width:0;padding:15px 12px}.menu-nav{grid-template-columns:repeat(2,1fr)}.menu-nav button{padding:13px 10px}.menu-nav button:first-child{grid-column:1/-1}}
+    @media(max-width:680px){.menu-screen{padding:20px}.menu-header{display:none}.menu-content{align-items:flex-start;flex-direction:column;margin-bottom:18px}.menu-actions{width:100%}.menu-actions button{flex:1;min-width:0;padding:15px 12px}.menu-nav{grid-template-columns:repeat(2,1fr)}.menu-nav button{padding:13px 10px}.menu-nav button:first-child{grid-column:1/-1}}
   </style>
 </head>
 <body>
 <section id="menuScreen" class="menu-screen" aria-label="Pantalla de inicio">
   <canvas id="menuCanvas" width="1920" height="1080" aria-hidden="true"></canvas>
-  <header class="menu-header">
-    <div class="menu-brand">Gran <span>Circuito</span></div>
-    <div class="menu-credit">Campeonato de carreras</div>
-  </header>
   <div class="menu-content">
     <div class="menu-intro">
       <div class="eyebrow">Campeonato por carreras</div>
@@ -64,8 +57,8 @@
   <nav class="menu-nav" aria-label="Menú del juego">
     <button class="active" type="button" id="menuCareerBtn">Carrera</button>
     <button type="button" id="menuChampionshipBtn">Campeonato</button>
-    <button type="button" disabled>Garaje</button>
-    <button type="button" disabled>Controles</button>
+    <button type="button" disabled>Rivales</button>
+    <button type="button" disabled>Personalizar</button>
     <button type="button" disabled>Ajustes</button>
   </nav>
 </section>
@@ -110,6 +103,37 @@ menuBackground.onload=drawMenuBackground;
 function drawMenuBackground(){
   menuCtx.clearRect(0,0,menuCanvas.width,menuCanvas.height);
   menuCtx.drawImage(menuBackground,0,0,menuCanvas.width,menuCanvas.height);
+  menuCtx.fillStyle="#080b12";
+  menuCtx.fillRect(0,0,menuCanvas.width,110);
+  menuCtx.fillStyle="#ffcc00";
+  menuCtx.font="900 italic 34px Arial";
+  menuCtx.fillText("MENÚ PRINCIPAL",80,68);
+  menuCtx.fillStyle="#f4f6fa";
+  menuCtx.font="700 18px Arial";
+  menuCtx.textAlign="right";
+  menuCtx.fillText("GRAN CIRCUITO · CAMPEONATO DE CARRERAS",1840,67);
+  menuCtx.textAlign="left";
+  menuCtx.fillStyle="#080b12";
+  menuCtx.fillRect(1500,720,420,160);
+  menuCtx.fillStyle="#ffcc00";
+  menuCtx.font="900 italic 42px Arial";
+  menuCtx.fillText("GRAN",1540,785);
+  menuCtx.fillText("CIRCUITO",1540,835);
+  menuCtx.fillStyle="#080b12";
+  menuCtx.fillRect(0,980,1920,100);
+  menuCtx.fillStyle="#f4f6fa";
+  menuCtx.font="700 16px Arial";
+  menuCtx.fillText("SELECCIONAR",78,1035);
+  menuCtx.fillText("VOLVER",310,1035);
+  menuCtx.fillStyle="#080b12";
+  menuCtx.fillRect(0,835,1920,130);
+  menuCtx.fillStyle="#f4f6fa";
+  menuCtx.font="700 18px Arial";
+  menuCtx.fillText("CARRERA",84,910);
+  menuCtx.fillText("CAMPEONATO",410,910);
+  menuCtx.fillText("RIVALES",730,910);
+  menuCtx.fillText("PERSONALIZAR",1000,910);
+  menuCtx.fillText("AJUSTES",1370,910);
 }
 const state={race:1,lap:1,points:0,finished:false,running:false,player:{x:480,y:420,speed:0,angle:0},opponents:[
   {x:430,y:440,speed:2.5,color:"#4ea1ff",name:"Rival Azul"},
