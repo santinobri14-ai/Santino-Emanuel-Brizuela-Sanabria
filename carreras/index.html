@@ -19,48 +19,15 @@
     .secondary{background:#273449}.race-footer{display:flex;justify-content:space-between;gap:12px;margin-top:12px;color:var(--muted);font-size:12px}
     .standings{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}.standings th{text-align:left;color:var(--muted);font-size:9px}.standings td{padding:10px;border-top:1px solid var(--border)}
     .points{color:#ffd43b;font-weight:800}.gamepad-status{color:var(--muted)}
-    .menu-screen{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;padding:32px 48px 24px;background:#05070c;overflow:hidden}
-    .menu-screen::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#05070c99 0%,#05070c22 58%,#05070c55 100%),linear-gradient(0deg,#05070cdd 0%,transparent 42%)}
+    .menu-screen{position:fixed;inset:0;z-index:300;background:#05070c;overflow:hidden}
     .menu-screen.hidden{display:none}
-    #menuCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-    .menu-header{display:none}
-    .menu-content{position:relative;z-index:2;margin-top:auto;margin-bottom:28px;display:flex;align-items:flex-end;justify-content:space-between;gap:28px}
-    .menu-intro{max-width:480px}
-    .menu-intro h2{font-size:clamp(34px,6vw,72px);line-height:.9;margin:8px 0 12px;text-transform:uppercase;font-style:italic}
-    .menu-intro p{color:#d3d9e4;font-size:13px;line-height:1.55;margin:0}
-    .menu-actions{display:flex;gap:10px;align-items:stretch}
-    .menu-actions button{min-width:190px;padding:18px 24px;background:#ffcc00;color:#111;border-radius:3px;text-transform:uppercase;letter-spacing:.8px;box-shadow:0 10px 30px #0007}
-    .menu-actions button:hover{background:#ffe066}
-    .menu-actions .secondary-menu{min-width:auto;padding:18px 22px;background:#111827dd;color:#fff;border:1px solid #ffffff55}
-    .menu-nav{position:relative;z-index:2;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-    .menu-nav button{padding:18px 14px;background:#080b12cc;border:1px solid #ffffff24;border-radius:3px;color:#fff;text-align:left;text-transform:uppercase;font-size:12px;letter-spacing:.7px}
-    .menu-nav button:hover,.menu-nav button.active{background:#ffcc00;color:#111;border-color:#ffcc00}
-    .menu-nav button:disabled{cursor:default;opacity:.45}
+    #menuCanvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;cursor:pointer}
     @media(max-width:680px){.top{align-items:flex-start}.hud{grid-template-columns:repeat(2,1fr)}.race-footer{flex-direction:column}}
-    @media(max-width:680px){.menu-screen{padding:20px}.menu-header{display:none}.menu-content{align-items:flex-start;flex-direction:column;margin-bottom:18px}.menu-actions{width:100%}.menu-actions button{flex:1;min-width:0;padding:15px 12px}.menu-nav{grid-template-columns:repeat(2,1fr)}.menu-nav button{padding:13px 10px}.menu-nav button:first-child{grid-column:1/-1}}
   </style>
 </head>
 <body>
 <section id="menuScreen" class="menu-screen" aria-label="Pantalla de inicio">
   <canvas id="menuCanvas" width="1920" height="1080" aria-hidden="true"></canvas>
-  <div class="menu-content">
-    <div class="menu-intro">
-      <div class="eyebrow">Campeonato por carreras</div>
-      <h2 id="menuTitle">Gran Circuito</h2>
-      <p id="menuDescription">Elegí tu ritmo, dominá el circuito y llevá tu auto a la cima del campeonato.</p>
-    </div>
-    <div class="menu-actions">
-      <button id="menuStartBtn">Comenzar carrera</button>
-      <a class="secondary-menu" href="../" style="display:grid;place-items:center;text-decoration:none;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;border-radius:3px">Salir</a>
-    </div>
-  </div>
-  <nav class="menu-nav" aria-label="Menú del juego">
-    <button class="active" type="button" id="menuCareerBtn">Carrera</button>
-    <button type="button" id="menuChampionshipBtn">Campeonato</button>
-    <button type="button" disabled>Rivales</button>
-    <button type="button" disabled>Personalizar</button>
-    <button type="button" disabled>Ajustes</button>
-  </nav>
 </section>
 <main>
   <a class="back" href="../">← Volver al sitio principal</a>
@@ -94,7 +61,7 @@
 <script>
 const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
 const overlay=document.getElementById("overlay"),startBtn=document.getElementById("startBtn");
-const menuScreen=document.getElementById("menuScreen"),menuStartBtn=document.getElementById("menuStartBtn");
+const menuScreen=document.getElementById("menuScreen");
 const menuCanvas=document.getElementById("menuCanvas"),menuCtx=menuCanvas.getContext("2d");
 const $=id=>document.getElementById(id);
 const menuBackground=new Image();
@@ -104,28 +71,6 @@ function drawMenuBackground(){
   menuCtx.clearRect(0,0,menuCanvas.width,menuCanvas.height);
   menuCtx.drawImage(menuBackground,0,0,menuCanvas.width,menuCanvas.height);
   menuCtx.fillStyle="#080b12";
-  menuCtx.fillRect(0,0,menuCanvas.width,110);
-  menuCtx.fillStyle="#ffcc00";
-  menuCtx.font="900 italic 34px Arial";
-  menuCtx.fillText("MENÚ PRINCIPAL",80,68);
-  menuCtx.fillStyle="#f4f6fa";
-  menuCtx.font="700 18px Arial";
-  menuCtx.textAlign="right";
-  menuCtx.fillText("GRAN CIRCUITO · CAMPEONATO DE CARRERAS",1840,67);
-  menuCtx.textAlign="left";
-  menuCtx.fillStyle="#080b12";
-  menuCtx.fillRect(1500,720,420,160);
-  menuCtx.fillStyle="#ffcc00";
-  menuCtx.font="900 italic 42px Arial";
-  menuCtx.fillText("GRAN",1540,785);
-  menuCtx.fillText("CIRCUITO",1540,835);
-  menuCtx.fillStyle="#080b12";
-  menuCtx.fillRect(0,980,1920,100);
-  menuCtx.fillStyle="#f4f6fa";
-  menuCtx.font="700 16px Arial";
-  menuCtx.fillText("SELECCIONAR",78,1035);
-  menuCtx.fillText("VOLVER",310,1035);
-  menuCtx.fillStyle="#080b12";
   menuCtx.fillRect(0,835,1920,130);
   menuCtx.fillStyle="#f4f6fa";
   menuCtx.font="700 18px Arial";
@@ -134,6 +79,8 @@ function drawMenuBackground(){
   menuCtx.fillText("RIVALES",730,910);
   menuCtx.fillText("PERSONALIZAR",1000,910);
   menuCtx.fillText("AJUSTES",1370,910);
+  menuCtx.fillStyle="#ffcc00";
+  menuCtx.fillRect(84,930,220,8);
 }
 const state={race:1,lap:1,points:0,finished:false,running:false,player:{x:480,y:420,speed:0,angle:0},opponents:[
   {x:430,y:440,speed:2.5,color:"#4ea1ff",name:"Rival Azul"},
@@ -163,9 +110,13 @@ function draw(){drawRoad();state.opponents.forEach(o=>car(o.x,o.y,o.color));car(
 document.addEventListener("keydown",e=>{state.keys[e.key.toLower]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","r","R"].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==="r")resetRace()});document.addEventListener("keyup",e=>state.keys[e.key.toLower]=false);
 window.addEventListener("gamepadconnected",e=>{state.gamepadIndex=e.gamepad.index;$("gamepadStatus").textContent=`Control conectado: ${e.gamepad.id.slice(0,24)}`});window.addEventListener("gamepaddisconnected",()=>{$("gamepadStatus").textContent="Control desconectado";state.gamepadIndex=null});
 drawMenuBackground();
-menuStartBtn.onclick=startRace;startBtn.onclick=startRace;
-$("menuCareerBtn").onclick=()=>{menuScreen.querySelectorAll(".menu-nav button").forEach(b=>b.classList.remove("active"));$("menuCareerBtn").classList.add("active");$("menuTitle").textContent="Gran Circuito";$("menuDescription").textContent="Elegí tu ritmo, dominá el circuito y llevá tu auto a la cima del campeonato.";menuStartBtn.textContent="Comenzar carrera";menuStartBtn.onclick=startRace};
-$("menuChampionshipBtn").onclick=()=>{menuScreen.querySelectorAll(".menu-nav button").forEach(b=>b.classList.remove("active"));$("menuChampionshipBtn").classList.add("active");$("menuTitle").textContent="Campeonato";$("menuDescription").textContent="Clasificación actual: "+[["Vos",championship.Vos],["Rival Azul",championship["Rival Azul"]],["Rival Dorado",championship["Rival Dorado"]],["Rival Verde",championship["Rival Verde"]]].sort((a,b)=>b[1]-a[1]).map(x=>`${x[0]} ${x[1]} pts`).join(" · ");menuStartBtn.textContent="Volver a carrera";menuStartBtn.onclick=()=>{$("menuCareerBtn").click()}};
+startBtn.onclick=startRace;
+menuCanvas.addEventListener("pointerdown",e=>{
+  const rect=menuCanvas.getBoundingClientRect();
+  const x=(e.clientX-rect.left)*menuCanvas.width/rect.width;
+  const y=(e.clientY-rect.top)*menuCanvas.height/rect.height;
+  if(y>=835&&y<=965&&x>=84&&x<=304) startRace();
+});
 $("restartBtn").onclick=resetChampionship;load();updateHud();resetRace();draw();
 </script>
 </body>
