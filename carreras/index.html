@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campeonato de carreras</title>
+  <style>
+    :root{--bg:#080b12;--panel:#111827;--border:#263449;--text:#f4f7fb;--muted:#91a0b8;--accent:#ff3b30}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif;min-height:100vh}
+    main{max-width:1100px;margin:auto;padding:24px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:18px}
+    h1,h2{font-family:Arial,sans-serif;margin:0}h1{font-size:30px}.eyebrow{color:var(--accent);font-size:10px;font-weight:800;letter-spacing:2px}
+    .back{color:var(--muted);text-decoration:none;font-size:12px}.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+    .hud div,.panel{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:13px}.hud small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.4px}.hud strong{display:block;font-size:21px;margin-top:3px}
+    .race-frame{position:relative;border:2px solid var(--border);border-radius:12px;overflow:hidden;background:#111827}
+    canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#26313d;touch-action:none}
+    .overlay{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:#05070cbb;text-align:center}
+    .overlay.hidden{display:none}.overlay-card{max-width:520px}.overlay h2{font-size:34px;margin:8px 0}.overlay p{color:#bdc7d8;line-height:1.6}
+    button{font:inherit;cursor:pointer;border:0;border-radius:7px;padding:12px 17px;font-weight:800;background:var(--accent);color:white}
+    .secondary{background:#273449}.race-footer{display:flex;justify-content:space-between;gap:12px;margin-top:12px;color:var(--muted);font-size:12px}
+    .standings{width:100%;border-collapse:collapse;margin-top:12px;font-size:12px}.standings th{text-align:left;color:var(--muted);font-size:9px}.standings td{padding:10px;border-top:1px solid var(--border)}
+    .points{color:#ffd43b;font-weight:800}.gamepad-status{color:var(--muted)}
+    .menu-screen{position:fixed;inset:0;z-index:300;display:flex;align-items:flex-end;padding:42px 48px;background:#05070c url("../reference.jpg") center/cover no-repeat;overflow:hidden}
+    .menu-screen::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#05070cce 0%,#05070c33 54%,#05070c55 100%),linear-gradient(0deg,#05070ceb 0%,transparent 38%)}
+    .menu-screen.hidden{display:none}
+    .menu-content{position:relative;z-index:1;width:min(480px,100%);padding:22px;border-left:4px solid #ffcc00;background:#080b12d9;box-shadow:0 18px 60px #0009}
+    .menu-content h2{font-size:clamp(28px,5vw,48px);line-height:.95;margin:8px 0 10px;text-transform:uppercase}
+    .menu-content p{color:#d3d9e4;font-size:13px;line-height:1.55;margin:0 0 18px}
+    .menu-content button{min-width:210px;padding:15px 22px;background:#ffcc00;color:#111;border-radius:3px;text-transform:uppercase;letter-spacing:.8px}
+    .menu-content button:hover{background:#ffe066}
+    @media(max-width:680px){.top{align-items:flex-start}.hud{grid-template-columns:repeat(2,1fr)}.race-footer{flex-direction:column}}
+    @media(max-width:680px){.menu-screen{padding:22px}.menu-content{padding:18px}.menu-content button{width:100%}}
+  </style>
+</head>
+<body>
+<section id="menuScreen" class="menu-screen" aria-label="Pantalla de inicio">
+  <div class="menu-content">
+    <div class="eyebrow">CAMPEONATO POR CARRERAS</div>
+    <h2>Gran Circuito</h2>
+    <p>Elegí tu ritmo, dominá el circuito y llevá tu auto a la cima del campeonato.</p>
+    <button id="menuStartBtn">Comenzar carrera</button>
+  </div>
+</section>
+<main>
+  <a class="back" href="../">← Volver al sitio principal</a>
+  <div class="top">
+    <div><div class="eyebrow">CAMPEONATO POR CARRERAS</div><h1>Gran Circuito</h1></div>
+    <button id="restartBtn" class="secondary">Reiniciar campeonato</button>
+  </div>
+  <section class="hud">
+    <div><small>CARRERA</small><strong id="raceNumber">1 / 3</strong></div>
+    <div><small>POSICIÓN</small><strong id="position">—</strong></div>
+    <div><small>PUNTOS</small><strong id="points">0</strong></div>
+    <div><small>VUELTA</small><strong id="lap">1 / 3</strong></div>
+  </section>
+  <section class="race-frame">
+    <canvas id="game" width="960" height="540" aria-label="Juego de carreras"></canvas>
+    <div id="overlay" class="overlay hidden">
+      <div class="overlay-card">
+        <div class="eyebrow">CAMPEONATO</div>
+        <h2 id="overlayTitle">Preparado para correr</h2>
+        <p id="overlayText">Usá flechas o WASD. Con control PS4/Xbox: izquierda/derecha para girar, gatillos o botones inferiores para acelerar/frenar.</p>
+        <button id="startBtn">Comenzar carrera</button>
+      </div>
+    </div>
+  </section>
+  <div class="race-footer"><span>← → / A D: dirección · ↑ / W: acelerar · ↓ / S: frenar · R: reiniciar carrera</span><span id="gamepadStatus" class="gamepad-status">Control no conectado</span></div>
+  <section class="panel">
+    <h2>Clasificación del campeonato</h2>
+    <table class="standings"><thead><tr><th>#</th><th>Piloto</th><th>Pts</th></tr></thead><tbody id="standings"></tbody></table>
+  </section>
+</main>
+<script>
+const canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
+const overlay=document.getElementById("overlay"),startBtn=document.getElementById("startBtn");
+const menuScreen=document.getElementById("menuScreen"),menuStartBtn=document.getElementById("menuStartBtn");
+const $=id=>document.getElementById(id);
+const state={race:1,lap:1,points:0,finished:false,running:false,player:{x:480,y:420,speed:0,angle:0},opponents:[
+  {x:430,y:440,speed:2.5,color:"#4ea1ff",name:"Rival Azul"},
+  {x:520,y:455,speed:2.3,color:"#ffd43b",name:"Rival Dorado"},
+  {x:470,y:470,speed:2.1,color:"#55d88a",name:"Rival Verde"}
+],keys:{},gamepadIndex:null,roadOffset:0,lastTime:0,scoreTable:[25,18,15,12]};
+const names=["Vos",...state.opponents.map(x=>x.name)];
+let championship={Vos:0,"Rival Azul":0,"Rival Dorado":0,"Rival Verde":0};
+function save(){localStorage.setItem("racingChampionship",JSON.stringify({race:state.race,points:state.points,championship,finished:state.finished}))}
+function load(){try{const d=JSON.parse(localStorage.getItem("racingChampionship"));if(d){state.race=d.race||1;state.points=d.points||0;championship=d.championship||championship;state.finished=!!d.finished}}catch{}}
+function resetRace(){state.lap=1;state.running=false;state.finished=false;state.player={x:480,y:420,speed:0,angle:0};state.opponents.forEach((o,i)=>{o.x=430+i*45;o.y=440+i*18;o.speed=2.1+i*.2});state.roadOffset=0;updateHud()}
+function updateHud(){ $("raceNumber").textContent=`${state.race} / 3`; $("position").textContent=state.finished?"Final":"—"; $("points").textContent=state.points;$("lap").textContent=`${state.lap} / 3`;renderStandings()}
+function renderStandings(){const rows=[["Vos",championship.Vos],["Rival Azul",championship["Rival Azul"]],["Rival Dorado",championship["Rival Dorado"]],["Rival Verde",championship["Rival Verde"]]].sort((a,b)=>b[1]-a[1]);$("standings").innerHTML=rows.map((x,i)=>`<tr><td>${i+1}</td><td>${x[0]}</td><td class="points">${x[1]}</td></tr>`).join("")}
+function showOverlay(title,text,button="Continuar"){ $("overlayTitle").textContent=title;$("overlayText").textContent=text;startBtn.textContent=button;overlay.classList.remove("hidden")}
+function hideOverlay(){overlay.classList.add("hidden")}
+function startRace(){menuScreen.classList.add("hidden");hideOverlay();resetRace();state.running=true;state.finished=false;save();requestAnimationFrame(loop)}
+function finishRace(){state.running=false;state.finished=true;const place=Math.max(1,Math.min(4,1+state.opponents.filter(o=>o.y<state.player.y).length));const earned=state.scoreTable[place-1]||0;state.points+=earned;championship.Vos+=earned;save();$("position").textContent=`${place}º`;showOverlay(`Carrera ${state.race} finalizada`,`${place}º puesto · +${earned} puntos`,state.race<3?"Siguiente carrera":"Ver campeonato");startBtn.onclick=()=>{if(state.race<3){state.race++;resetRace();hideOverlay();startRace()}else{showOverlay("Campeonato finalizado",`Vos terminaste con ${state.points} puntos.`, "Nuevo campeonato");startBtn.onclick=resetChampionship}}}
+function resetChampionship(){state.race=1;state.points=0;state.finished=false;championship={Vos:0,"Rival Azul":0,"Rival Dorado":0,"Rival Verde":0};save();resetRace();overlay.classList.add("hidden");menuScreen.classList.remove("hidden")}
+function readGamepad(){const pads=navigator.getGamepads?navigator.getGamepads():[];const pad=state.gamepadIndex===null?[...pads].find(Boolean):pads[state.gamepadIndex];if(!pad)return false;state.gamepadIndex=[...pads].indexOf(pad);$("gamepadStatus").textContent=`Control conectado: ${pad.id.slice(0,24)}`;return pad}
+function controls(){const pad=readGamepad(),left=!!state.keys.ArrowLeft||!!state.keys.a||pad&&pad.axes[0]<-.35,right=!!state.keys.ArrowRight||!!state.keys.d||pad&&pad.axes[0]>.35,up=!!state.keys.ArrowUp||!!state.keys.w||pad&&(pad.buttons[7]?.pressed||pad.buttons[0]?.pressed),down=!!state.keys.ArrowDown||!!state.keys.s||pad&&(pad.buttons[6]?.pressed||pad.buttons[1]?.pressed);return{left,right,up,down}}
+function drawRoad(){ctx.fillStyle="#26313d";ctx.fillRect(0,0,960,540);ctx.fillStyle="#3d4a57";ctx.fillRect(185,0,590,540);ctx.fillStyle="#2f3944";ctx.fillRect(215,0,530,540);ctx.strokeStyle="#e8edf3";ctx.lineWidth=4;ctx.setLineDash([28,24]);ctx.lineDashOffset=state.roadOffset;ctx.beginPath();ctx.moveTo(480,0);ctx.lineTo(480,540);ctx.stroke();ctx.setLineDash([]);ctx.strokeStyle="#ffffffb8";ctx.beginPath();ctx.moveTo(215,0);ctx.lineTo(215,540);ctx.moveTo(745,0);ctx.lineTo(745,540);ctx.stroke();ctx.fillStyle="#d5dde8";for(let i=0;i<18;i++){ctx.fillRect(215+(i%2)*530,((i*34+state.roadOffset)%540)-34,30,18)}}
+function car(x,y,color,angle=0){ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.fillStyle="#111";ctx.fillRect(-19,-12,38,24);ctx.fillStyle=color;ctx.fillRect(-16,-26,32,52);ctx.fillStyle="#bcd8ef";ctx.fillRect(-11,-17,22,13);ctx.fillStyle="#ffdf00";ctx.fillRect(-14,18,28,5);ctx.restore()}
+function loop(time){if(!state.running)return;const dt=Math.min((time-(state.lastTime||time))/16.67,2);state.lastTime=time;const c=controls();if(c.left)state.player.angle-=.035*dt;if(c.right)state.player.angle+=.035*dt;if(c.up)state.player.speed=Math.min(8,state.player.speed+.16*dt);else state.player.speed=Math.max(0,state.player.speed-.05*dt);if(c.down)state.player.speed=Math.max(-3,state.player.speed-.22*dt);state.player.x+=Math.sin(state.player.angle)*state.player.speed*dt;state.player.x=Math.max(235,Math.min(725,state.player.x));state.roadOffset=(state.roadOffset+state.player.speed*dt)%52;
+state.opponents.forEach(o=>{o.y-=o.speed*dt;o.x+=Math.sin(time/900+o.y)*.12*dt;if(o.y<-35)o.y=540});state.player.y-=state.player.speed*dt*.72;if(state.player.y<90){state.lap++;if(state.lap>3){finishRace();draw();return}state.player.y=420}
+draw();requestAnimationFrame(loop)}
+function draw(){drawRoad();state.opponents.forEach(o=>car(o.x,o.y,o.color));car(state.player.x,state.player.y,"#ff3b30",state.player.angle);ctx.fillStyle="#ffffffcc";ctx.font="16px Arial";ctx.fillText(`Vuelta ${state.lap}/3`,225,28)}
+document.addEventListener("keydown",e=>{state.keys[e.key.toLower]=true;if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight"," ","r","R"].includes(e.key))e.preventDefault();if(e.key.toLowerCase()==="r")resetRace()});document.addEventListener("keyup",e=>state.keys[e.key.toLower]=false);
+window.addEventListener("gamepadconnected",e=>{state.gamepadIndex=e.gamepad.index;$("gamepadStatus").textContent=`Control conectado: ${e.gamepad.id.slice(0,24)}`});window.addEventListener("gamepaddisconnected",()=>{$("gamepadStatus").textContent="Control desconectado";state.gamepadIndex=null});
+menuStartBtn.onclick=startRace;startBtn.onclick=startRace;$("restartBtn").onclick=resetChampionship;load();updateHud();resetRace();draw();
+</script>
+</body>
+</html>
