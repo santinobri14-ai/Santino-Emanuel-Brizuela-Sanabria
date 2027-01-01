@@ -27,7 +27,7 @@
 </head>
 <body>
 <section id="menuScreen" class="menu-screen" aria-label="Pantalla de inicio">
-  <canvas id="menuCanvas" width="1920" height="1080" aria-hidden="true"></canvas>
+  <canvas id="menuCanvas" width="1920" height="1080" role="button" tabindex="0" aria-label="Tocar el auto para comenzar la carrera"></canvas>
 </section>
 <main>
   <a class="back" href="../">← Volver al sitio principal</a>
@@ -64,6 +64,9 @@ const overlay=document.getElementById("overlay"),startBtn=document.getElementByI
 const menuScreen=document.getElementById("menuScreen");
 const menuCanvas=document.getElementById("menuCanvas"),menuCtx=menuCanvas.getContext("2d");
 const $=id=>document.getElementById(id);
+const menuCar=new Image();
+menuCar.src="../reference.jpg";
+menuCar.onload=drawMenuBackground;
 function drawMenuBackground(){
   menuCtx.clearRect(0,0,menuCanvas.width,menuCanvas.height);
   const gradient=menuCtx.createLinearGradient(0,0,menuCanvas.width,menuCanvas.height);
@@ -79,6 +82,9 @@ function drawMenuBackground(){
     menuCtx.moveTo(x,0);
     menuCtx.lineTo(x+1080,1080);
     menuCtx.stroke();
+  }
+  if(menuCar.complete){
+    menuCtx.drawImage(menuCar,300,230,980,510,420,230,980,510);
   }
   menuCtx.fillStyle="#080b12";
   menuCtx.fillRect(0,835,1920,130);
@@ -125,7 +131,13 @@ menuCanvas.addEventListener("pointerdown",e=>{
   const rect=menuCanvas.getBoundingClientRect();
   const x=(e.clientX-rect.left)*menuCanvas.width/rect.width;
   const y=(e.clientY-rect.top)*menuCanvas.height/rect.height;
-  if(y>=835&&y<=965&&x>=84&&x<=304) startRace();
+  if((x>=420&&x<=1400&&y>=230&&y<=740)||(y>=835&&y<=965&&x>=84&&x<=304)) startRace();
+});
+menuCanvas.addEventListener("keydown",e=>{
+  if(e.key==="Enter"||e.key===" "){
+    e.preventDefault();
+    startRace();
+  }
 });
 $("restartBtn").onclick=resetChampionship;load();updateHud();resetRace();draw();
 </script>
